@@ -43,6 +43,7 @@ export default function Footer() {
                     description="Ready to explore? Let's build something extraordinary together."
                     buttonText="Start Dialogue"
                     buttonVariant="solid"
+                    to="/connect"
                 />
 
                 {/* Links + Newsletter area */}
@@ -65,7 +66,7 @@ export default function Footer() {
             <div className="border-t border-white/10 mt-0">
                 <div className="px-8 py-6 flex flex-col md:flex-row justify-between items-center gap-4">
                     <span className="text-neutral-600 text-[10px] uppercase tracking-wider">
-                        © 2025 — ZENTR, Design Experiment
+                        © {new Date().getFullYear()} — ZENTR, Design Experiment
                     </span>
                     <span className="text-neutral-600 text-[10px] uppercase tracking-wider">
                         Designed with precision.

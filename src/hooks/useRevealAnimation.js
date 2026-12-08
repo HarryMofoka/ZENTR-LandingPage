@@ -44,25 +44,23 @@ import { useEffect } from 'react';
 
 export default function useRevealAnimation(containerRef) {
     useEffect(() => {
-        /* ─── Guard clause ────────────────────────────────────────────────
-         * If the ref hasn't been attached to a DOM node yet (e.g. during
-         * SSR or before the first paint), bail out early.
-         * ─────────────────────────────────────────────────────────────── */
-        if (!containerRef.current) return;
+        if (!containerRef.current) return undefined;
 
-        /**
-         * IntersectionObserver callback.
-         *
-         * For each observed entry that enters the viewport:
-         * - Remove `reveal-hidden` (opacity: 0)
-         * - Add `animate-in` (triggers fadeInUpBlur keyframe)
-         * - Unobserve the element so the animation plays only once
-         *
-         * WHY unobserve after triggering?
-         * We want a one-shot reveal — once the user has seen the element,
-         * scrolling it out and back in should NOT replay the animation.
-         * This matches the original HTML behaviour.
-         */
+        const targets = containerRef.current.querySelectorAll(
+            'h1, h2, h3, p, button, .reveal-hidden'
+        );
+
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+            targets.forEach((el) => {
+                el.classList.remove('reveal-hidden');
+            });
+            return undefined;
+        }
+
         const observer = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
@@ -76,34 +74,13 @@ export default function useRevealAnimation(containerRef) {
             { threshold: 0.1 }
         );
 
-        /**
-         * Query all elements that should participate in the scroll reveal.
-         *
-         * WHY these selectors?
-         * The original HTML targeted `h1, h2, h3, p, button, .reveal-hidden`.
-         * We replicate the same selector list to maintain identical behaviour.
-         *
-         * WHY skip elements inside `.animate-marquee-infinite`?
-         * The marquee elements are continuously scrolling and should NOT
-         * be hidden/revealed — they need to remain visible at all times.
-         * The original HTML had this same exclusion.
-         */
-        const targets = containerRef.current.querySelectorAll(
-            'h1, h2, h3, p, button, .reveal-hidden'
-        );
-
         targets.forEach((el) => {
-            /* Skip elements inside the marquee — they should always be visible */
             if (!el.closest('.animate-marquee-infinite')) {
                 el.classList.add('reveal-hidden');
                 observer.observe(el);
             }
         });
 
-        /**
-         * Cleanup function — disconnect the observer when the component
-         * unmounts to prevent memory leaks from orphaned observers.
-         */
         return () => observer.disconnect();
     }, [containerRef]);
 }

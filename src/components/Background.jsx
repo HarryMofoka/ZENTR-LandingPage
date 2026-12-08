@@ -63,9 +63,13 @@ export default function Background() {
     const [stars] = useState(generateShootingStars);
 
     useEffect(() => {
+        const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        if (!canvas || prefersReduced) return undefined;
         const ctx = canvas.getContext('2d');
+        if (!ctx) return undefined;
         let width, height;
 
         const resize = () => {
@@ -151,23 +155,30 @@ export default function Background() {
        * The `rotate()` transform sets the travel direction — since
        * angles are 0–360, stars can fly in any direction.
        * ──────────────────────────────────────────────────────────── */}
+            {/* Rotated outer wrapper preserves each star's angle while inner streak animates `shoot` */}
             {stars.map((star) => (
                 <div
                     key={star.id}
-                    className="absolute pointer-events-none"
+                    className="absolute pointer-events-none shooting-star-wrapper"
                     style={{
                         top: star.top,
                         left: star.left,
-                        width: star.length,
-                        height: '1px',
-                        background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 40%, rgba(239,68,68,0.7) 100%)',
-                        borderRadius: '999px',
-                        boxShadow: '0 0 4px rgba(255,255,255,0.2), 0 0 10px rgba(239,68,68,0.15)',
-                        animation: `shoot ${star.duration} ${star.delay} ease-in-out infinite`,
                         transform: `rotate(${star.angle}deg)`,
-                        opacity: 0,
                     }}
-                />
+                >
+                    <div
+                        className="shooting-star-streak"
+                        style={{
+                            width: star.length,
+                            height: '1px',
+                            background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.5) 40%, rgba(239,68,68,0.7) 100%)',
+                            borderRadius: '999px',
+                            boxShadow: '0 0 4px rgba(255,255,255,0.2), 0 0 10px rgba(239,68,68,0.15)',
+                            animation: `shoot ${star.duration} ${star.delay} ease-in-out infinite`,
+                            opacity: 0,
+                        }}
+                    />
+                </div>
             ))}
         </div>
     );

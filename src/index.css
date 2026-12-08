@@ -45,7 +45,7 @@
  * Invisible Text) until fonts finish loading, which can take several seconds
  * on slow connections.
  */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400&display=swap');
+/* Google Fonts are loaded via <link rel="stylesheet"> in index.html for faster discovery. */
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * 3. TAILWIND THEME EXTENSIONS
@@ -329,5 +329,27 @@ body {
   100% {
     opacity: 0;
     transform: translateX(-500px);
+  }
+}
+
+/* Accessibility: Focus indicator & Reduced Motion */
+:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-hidden {
+    opacity: 1 !important;
+  }
+  .animate-beam,
+  .animate-border-spin,
+  .animate-marquee-infinite,
+  .animate-in,
+  .shooting-star-streak {
+    animation: none !important;
   }
 }

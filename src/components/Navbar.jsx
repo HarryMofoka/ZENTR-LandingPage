@@ -43,11 +43,6 @@ export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
     const location = useLocation();
 
-    /* Close menu on route change */
-    useEffect(() => {
-        setIsOpen(false);
-    }, [location.pathname]);
-
     /**
      * Track scroll position to apply a stronger glass background.
      */
@@ -61,8 +56,16 @@ export default function Navbar() {
      * Lock body scroll when the mobile menu is open.
      */
     useEffect(() => {
-        document.body.style.overflow = isOpen ? 'hidden' : '';
-        return () => { document.body.style.overflow = ''; };
+        if (!isOpen) return undefined;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setIsOpen(false);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        document.body.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            document.body.style.overflow = '';
+        };
     }, [isOpen]);
 
     const toggleMenu = useCallback(() => setIsOpen((prev) => !prev), []);
@@ -83,6 +86,7 @@ export default function Navbar() {
                     {/* ── Logo ─────────────────────────────────────────────────── */}
                     <Link
                         to="/"
+                        onClick={() => setIsOpen(false)}
                         className="font-syne font-bold text-white text-lg tracking-tight hover:text-red-500 transition-colors"
                     >
                         ZENTR
@@ -140,6 +144,11 @@ export default function Navbar() {
 
             {/* ── Full-Screen Mobile Menu Overlay ────────────────────────────── */}
             <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Mobile navigation"
+                aria-hidden={!isOpen}
+                inert={!isOpen ? '' : undefined}
                 className={`
           fixed inset-0 z-40 flex flex-col justify-center items-center
           transition-all duration-500 md:hidden
@@ -164,6 +173,7 @@ export default function Navbar() {
                         <Link
                             key={link.label}
                             to={link.to}
+                            onClick={() => setIsOpen(false)}
                             className={`
                 text-4xl md:text-6xl font-syne font-medium
                 transition-all duration-500 tracking-tight
@@ -187,9 +197,9 @@ export default function Navbar() {
           `}
                     style={{ transitionDelay: isOpen ? '500ms' : '0ms' }}
                 >
-                    <a href="#" className="hover:text-white transition-colors">Instagram</a>
-                    <a href="#" className="hover:text-white transition-colors">Twitter</a>
-                    <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
+                    <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Instagram</a>
+                    <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">X / Twitter</a>
+                    <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">LinkedIn</a>
                 </div>
             </div>
         </>

@@ -90,11 +90,17 @@ const CASE_STUDIES = [
  * AnimatedCounter — rolls up a number when it enters the viewport.
  */
 function AnimatedCounter({ value, suffix = '' }) {
-    const [count, setCount] = useState(0);
-    const [hasAnimated, setHasAnimated] = useState(false);
+    const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const finalValue = Number(parseFloat(value).toFixed(value.includes('.') ? 1 : 0));
+    const [count, setCount] = useState(() => (prefersReduced ? finalValue : 0));
+    const [hasAnimated, setHasAnimated] = useState(() => Boolean(prefersReduced));
     const ref = useRef(null);
 
     useEffect(() => {
+        if (prefersReduced || hasAnimated) return undefined;
+
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (entry.isIntersecting && !hasAnimated) {
@@ -119,7 +125,7 @@ function AnimatedCounter({ value, suffix = '' }) {
 
         if (ref.current) observer.observe(ref.current);
         return () => observer.disconnect();
-    }, [value, hasAnimated]);
+    }, [value, hasAnimated, prefersReduced]);
 
     return (
         <span ref={ref} className="text-3xl md:text-4xl font-syne font-bold text-white">
@@ -139,6 +145,7 @@ export default function StudiesPage() {
 
     return (
         <div ref={pageRef}>
+            <title>Case Studies — ZENTR</title>
             {/* ── Page Hero ──────────────────────────────────────────────── */}
             <section className="relative z-20 w-full min-h-[60vh] flex items-end glass-section border-b border-white/10">
                 <div className="w-full grid grid-cols-1 md:grid-cols-4 px-6 md:px-8 pb-16 pt-32">
@@ -163,10 +170,13 @@ export default function StudiesPage() {
                     const isOpen = openId === study.id;
                     return (
                         <div key={study.id} className="border-b border-white/10 last:border-b-0">
-                            {/* Card Header */}
-                            <div
+                            {/* Card Header — semantic keyboard-accessible button */}
+                            <button
+                                type="button"
                                 onClick={() => toggleStudy(study.id)}
-                                className="grid grid-cols-1 md:grid-cols-4 p-6 md:p-8 cursor-pointer group hover:bg-white/[0.02] transition-colors"
+                                aria-expanded={isOpen}
+                                aria-controls={`study-panel-${study.id}`}
+                                className="w-full text-left grid grid-cols-1 md:grid-cols-4 p-6 md:p-8 cursor-pointer group hover:bg-white/[0.02] transition-colors"
                             >
                                 {/* Client info */}
                                 <div className="mb-4 md:mb-0">
@@ -204,13 +214,17 @@ export default function StudiesPage() {
                                         </svg>
                                     </div>
                                 </div>
-                            </div>
+                            </button>
 
                             {/* Expandable detail panel */}
-                            <div className={`
+                            <div
+                                id={`study-panel-${study.id}`}
+                                hidden={!isOpen}
+                                className={`
                 overflow-hidden transition-all duration-500 ease-in-out
                 ${isOpen ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0'}
-              `}>
+              `}
+                            >
                                 <div className={`
                   grid grid-cols-1 md:grid-cols-4 p-6 md:p-8 pt-0 md:pt-0
                   bg-gradient-to-r ${study.gradient}

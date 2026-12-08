@@ -74,6 +74,7 @@ export default function Testimonials() {
                     title="Voices"
                     description="Perspectives from those who have interacted with the system."
                     buttonText="Read Observations"
+                    to="/studies"
                 />
 
                 {/* ── Marquee Track ──────────────────────────────────────────── */}
@@ -87,15 +88,14 @@ export default function Testimonials() {
            * All 3 testimonials + a duplicate of the first one.
            * The duplicate ensures seamless looping at the 50% reset.
            * ──────────────────────────────────────────────────────────── */}
+                    {/* Two full identical sets ensure translateX(-50%) loops seamlessly with zero jump */}
                     <div className="flex gap-6 py-16 animate-marquee-infinite w-max pl-8">
                         {TESTIMONIALS.map((t) => (
                             <TestimonialCard key={t.id} {...t} />
                         ))}
-                        {/* Duplicate of first card for seamless loop */}
-                        <TestimonialCard
-                            key={`dup-${TESTIMONIALS[0].id}`}
-                            {...TESTIMONIALS[0]}
-                        />
+                        {TESTIMONIALS.map((t) => (
+                            <TestimonialCard key={`dup-${t.id}`} {...t} />
+                        ))}
                     </div>
                 </div>
             </div>
