@@ -1,12 +1,13 @@
 {
-  "name": "zentr-temp",
+  "name": "zentr-landing-page",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test tests/zentr.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
