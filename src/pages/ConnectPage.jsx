@@ -1,32 +1,8 @@
-/**
- * @file ConnectPage.jsx
- * @description Contact / about page with form, team cards, and location info.
- *
- * PURPOSE
- * ───────
- * The "Connect" page serves as both a contact page and a brief about section.
- * It features:
- * - A styled contact form (non-functional, for visual completeness)
- * - Team member cards with initials avatars and South African names
- * - Location cards for Johannesburg and Cape Town offices
- * - Interactive elements with hover effects and glassmorphism
- *
- * WHY no form submit handler?
- * ─────────────────────────
- * This is a static landing page with no backend. The form is present
- * for visual completeness and can be wired to a service like Formspree,
- * Netlify Forms, or a custom API when the backend is ready.
- *
- * @returns {JSX.Element} The Connect page.
- */
-
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import useRevealAnimation from '../hooks/useRevealAnimation';
 import Footer from '../components/Footer/Footer';
+import { submitContactForm } from '../services/forms';
 
-/**
- * Team data — South African team members.
- */
 const TEAM = [
     {
         name: 'Kagiso Mokoena',
@@ -54,9 +30,6 @@ const TEAM = [
     },
 ];
 
-/**
- * Office locations.
- */
 const LOCATIONS = [
     {
         city: 'Johannesburg',
@@ -72,13 +45,55 @@ const LOCATIONS = [
     },
 ];
 
+const SOCIALS = [
+    { label: 'Instagram', href: 'https://www.instagram.com' },
+    { label: 'X / Twitter', href: 'https://x.com' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com' },
+    { label: 'Dribbble', href: 'https://dribbble.com' },
+];
+
+const INITIAL_FORM = {
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+    honeypot: '',
+};
+
 export default function ConnectPage() {
     const pageRef = useRef(null);
+    const [form, setForm] = useState(INITIAL_FORM);
+    const [status, setStatus] = useState('idle');
+    const [feedback, setFeedback] = useState('');
     useRevealAnimation(pageRef);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setStatus('submitting');
+        setFeedback('');
+        try {
+            const res = await submitContactForm(form);
+            setStatus('success');
+            setFeedback(
+                res.mode === 'live'
+                    ? 'Message received. Our team will respond within one business day.'
+                    : 'Message saved locally (configure VITE_FORMS_ENDPOINT to route to your live inbox).'
+            );
+            setForm(INITIAL_FORM);
+        } catch (err) {
+            setStatus('error');
+            setFeedback(err instanceof Error ? err.message : 'Unable to send message.');
+        }
+    };
 
     return (
         <div ref={pageRef}>
-            {/* ── Page Hero ──────────────────────────────────────────────── */}
+            <title>Connect — ZENTR</title>
             <section className="relative z-20 w-full min-h-[60vh] flex items-end glass-section border-b border-white/10">
                 <div className="w-full grid grid-cols-1 md:grid-cols-4 px-6 md:px-8 pb-16 pt-32">
                     <div className="md:col-span-1">
@@ -96,26 +111,63 @@ export default function ConnectPage() {
                 </div>
             </section>
 
-            {/* ── Contact Form + Info ────────────────────────────────────── */}
             <section className="relative z-20 w-full glass-section border-b border-white/10">
                 <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10">
-                    {/* Form */}
                     <div className="p-6 md:p-12">
                         <span className="font-mono text-red-500 text-xs block mb-6">/// SEND A MESSAGE</span>
-                        <form className="flex flex-col gap-6">
+                        <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
+                            {/* Honeypot anti-spam field */}
+                            <input
+                                type="text"
+                                name="honeypot"
+                                tabIndex={-1}
+                                autoComplete="off"
+                                value={form.honeypot}
+                                onChange={handleChange}
+                                className="hidden"
+                                aria-hidden="true"
+                            />
+
+                            {feedback && (
+                                <div
+                                    id="connect-form-feedback"
+                                    role={status === 'error' ? 'alert' : 'status'}
+                                    aria-live="polite"
+                                    className={`p-3 rounded-lg text-xs border ${
+                                        status === 'error'
+                                            ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                                            : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                                    }`}
+                                >
+                                    {feedback}
+                                </div>
+                            )}
+
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Name</label>
+                                    <label htmlFor="connect-name" className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Name</label>
                                     <input
+                                        id="connect-name"
+                                        name="name"
                                         type="text"
+                                        required
+                                        value={form.name}
+                                        onChange={handleChange}
+                                        aria-describedby={feedback ? 'connect-form-feedback' : undefined}
                                         placeholder="Your full name"
                                         className="w-full bg-transparent border-b border-white/20 py-3 text-white text-sm focus:outline-none focus:border-red-500 transition-colors placeholder:text-neutral-700"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Email</label>
+                                    <label htmlFor="connect-email" className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Email</label>
                                     <input
+                                        id="connect-email"
+                                        name="email"
                                         type="email"
+                                        required
+                                        value={form.email}
+                                        onChange={handleChange}
+                                        aria-describedby={feedback ? 'connect-form-feedback' : undefined}
                                         placeholder="you@company.co.za"
                                         className="w-full bg-transparent border-b border-white/20 py-3 text-white text-sm focus:outline-none focus:border-red-500 transition-colors placeholder:text-neutral-700"
                                     />
@@ -123,18 +175,30 @@ export default function ConnectPage() {
                             </div>
 
                             <div>
-                                <label className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Subject</label>
+                                <label htmlFor="connect-subject" className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Subject</label>
                                 <input
+                                    id="connect-subject"
+                                    name="subject"
                                     type="text"
+                                    required
+                                    value={form.subject}
+                                    onChange={handleChange}
+                                    aria-describedby={feedback ? 'connect-form-feedback' : undefined}
                                     placeholder="Project brief / General enquiry"
                                     className="w-full bg-transparent border-b border-white/20 py-3 text-white text-sm focus:outline-none focus:border-red-500 transition-colors placeholder:text-neutral-700"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Message</label>
+                                <label htmlFor="connect-message" className="text-xs text-neutral-500 uppercase tracking-wider block mb-2">Message</label>
                                 <textarea
+                                    id="connect-message"
+                                    name="message"
                                     rows="5"
+                                    required
+                                    value={form.message}
+                                    onChange={handleChange}
+                                    aria-describedby={feedback ? 'connect-form-feedback' : undefined}
                                     placeholder="Tell us about your project..."
                                     className="w-full bg-transparent border border-white/10 rounded-lg p-4 text-white text-sm focus:outline-none focus:border-red-500 transition-colors placeholder:text-neutral-700 resize-none"
                                 />
@@ -142,14 +206,14 @@ export default function ConnectPage() {
 
                             <button
                                 type="submit"
-                                className="self-start px-8 py-3 bg-red-600 text-white rounded-full text-xs font-medium uppercase tracking-widest hover:bg-red-700 transition-colors shadow-[0_0_20px_rgba(239,68,68,0.4)] reveal-hidden"
+                                disabled={status === 'submitting'}
+                                className="self-start px-8 py-3 bg-red-600 text-white rounded-full text-xs font-medium uppercase tracking-widest hover:bg-red-700 disabled:opacity-50 transition-colors shadow-[0_0_20px_rgba(239,68,68,0.4)]"
                             >
-                                Send Message
+                                {status === 'submitting' ? 'Sending...' : 'Send Message'}
                             </button>
                         </form>
                     </div>
 
-                    {/* Locations */}
                     <div className="p-6 md:p-12">
                         <span className="font-mono text-red-500 text-xs block mb-6">/// OUR OFFICES</span>
                         <div className="space-y-6">
@@ -169,17 +233,18 @@ export default function ConnectPage() {
                                 </div>
                             ))}
 
-                            {/* Social links */}
                             <div className="pt-6 border-t border-white/10">
                                 <span className="text-xs text-neutral-500 uppercase tracking-wider block mb-4">Follow Us</span>
-                                <div className="flex gap-4">
-                                    {['Instagram', 'Twitter', 'LinkedIn', 'Dribbble'].map((social) => (
+                                <div className="flex flex-wrap gap-3">
+                                    {SOCIALS.map((social) => (
                                         <a
-                                            key={social}
-                                            href="#"
+                                            key={social.label}
+                                            href={social.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             className="px-4 py-2 border border-white/10 rounded-full text-xs text-neutral-400 hover:text-white hover:border-white/20 hover:bg-white/5 transition-all duration-300"
                                         >
-                                            {social}
+                                            {social.label}
                                         </a>
                                     ))}
                                 </div>
@@ -189,7 +254,6 @@ export default function ConnectPage() {
                 </div>
             </section>
 
-            {/* ── Team Section ───────────────────────────────────────────── */}
             <section className="relative z-20 w-full glass-section border-b border-white/10">
                 <div className="p-6 md:p-12">
                     <div className="flex items-center justify-between mb-10">
@@ -207,9 +271,8 @@ export default function ConnectPage() {
                                 key={member.name}
                                 className="glass-card p-6 rounded-xl group hover:border-white/20 transition-all duration-500 cursor-default"
                             >
-                                {/* Initials avatar */}
                                 <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center font-mono text-lg text-white mb-6 group-hover:bg-red-500/20 group-hover:border-red-500/30 transition-all duration-300">
-                                    {member.name.split(' ').map(n => n[0]).join('')}
+                                    {member.name.split(' ').map((n) => n[0]).join('')}
                                 </div>
 
                                 <h3 className="text-white font-syne font-medium text-lg mb-1 group-hover:text-red-500 transition-colors">
