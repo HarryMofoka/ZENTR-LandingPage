@@ -1,29 +1,7 @@
-/**
- * @file JournalPage.jsx
- * @description Blog / insights page with article cards.
- *
- * PURPOSE
- * ───────
- * Displays journal entries / blog articles in a staggered grid.
- * Cards alternate between featured (tall) and regular (standard) sizes.
- * All author names are South African.
- *
- * WHY staggered heights?
- * ─────────────────────
- * Alternating featured/regular cards creates visual rhythm and breaks
- * the monotony of a uniform grid. The featured card (first in each row)
- * draws the eye and signals "start reading here".
- *
- * @returns {JSX.Element} The Journal page.
- */
-
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import useRevealAnimation from '../hooks/useRevealAnimation';
 import Footer from '../components/Footer/Footer';
 
-/**
- * Article data — South African authors.
- */
 const ARTICLES = [
     {
         id: 'design-systems-africa',
@@ -31,6 +9,7 @@ const ARTICLES = [
         category: 'Design Systems',
         title: 'Building Design Systems for the African Market',
         excerpt: 'Why Western design patterns fail in diverse South African contexts, and how we build systems that respect both Zulu cultural aesthetics and modern minimalism.',
+        body: 'Design systems succeed when they mirror the real constraints and cultural richness of the people using them. Across Southern Africa, that means designing for multi-script clarity, high-contrast outdoor legibility, intermittent mobile connectivity, and expressive geometric rhythm rather than sterile minimalism.',
         author: 'Lerato Khumalo',
         readTime: '8 min read',
         featured: true,
@@ -41,6 +20,7 @@ const ARTICLES = [
         category: 'Motion Design',
         title: 'The Language of Motion in Digital Interfaces',
         excerpt: 'How micro-animations create emotional connections and guide user behaviour without a single word.',
+        body: 'Purposeful motion answers three questions for the user: where did this element come from, what just changed, and where should I look next? By pairing GPU-composited transforms with strict reduced-motion alternatives, teams achieve fluid choreography without sacrificing accessibility.',
         author: 'Andile Zulu',
         readTime: '5 min read',
         featured: false,
@@ -51,6 +31,7 @@ const ARTICLES = [
         category: 'Typography',
         title: 'Typography as Identity: Lessons from Johannesburg Street Art',
         excerpt: 'The vibrant lettering of Braamfontein and Maboneng taught us more about brand identity than any design school.',
+        body: 'Walk through Braamfontein and you immediately see how scale, rhythm, and unapologetic contrast command attention. Translating that typographic confidence to responsive fluid clamps gives digital products an unmistakable voice.',
         author: 'Mpho Sithole',
         readTime: '6 min read',
         featured: false,
@@ -61,6 +42,7 @@ const ARTICLES = [
         category: 'Strategy',
         title: 'When Data Meets Creativity: A South African Perspective',
         excerpt: 'Balancing analytics with intuition in markets where user behaviour defies global assumptions.',
+        body: 'Funnels tell you where drop-off happens, but qualitative conversations explain why. Combining telemetry with in-person usability testing across Johannesburg, Cape Town, and Durban uncovers high-leverage UX wins that global benchmarks overlook.',
         author: 'Palesa Mokoena',
         readTime: '7 min read',
         featured: true,
@@ -70,7 +52,8 @@ const ARTICLES = [
         date: '01 Feb 2026',
         category: 'Engineering',
         title: 'Designing for Low-Bandwidth Africa',
-        excerpt: 'Performance isn\'t a luxury. Building experiences that work on 2G networks and decade-old devices in rural KwaZulu-Natal.',
+        excerpt: "Performance isn't a luxury. Building experiences that work on 2G networks and decade-old devices in rural KwaZulu-Natal.",
+        body: 'Every kilobyte of JavaScript has a real monetary cost on prepaid mobile data. Route-level code splitting, inline SVGs, system font fallbacks, and aggressive asset budgets turn performance into an inclusion superpower.',
         author: 'Andile Zulu',
         readTime: '10 min read',
         featured: false,
@@ -81,6 +64,7 @@ const ARTICLES = [
         category: 'Visual Design',
         title: 'The Rise of Dark Glassmorphism in Enterprise Design',
         excerpt: 'Why dark, frosted-glass interfaces signal trust and sophistication — and how to implement them without killing performance.',
+        body: 'Layering translucent surfaces over subtle ambient light creates clear spatial hierarchy. The secret to keeping frame rates smooth is limiting backdrop-filter regions to key structural panels and preserving strong WCAG text contrast.',
         author: 'Lerato Khumalo',
         readTime: '4 min read',
         featured: false,
@@ -89,11 +73,21 @@ const ARTICLES = [
 
 export default function JournalPage() {
     const pageRef = useRef(null);
+    const [activeArticle, setActiveArticle] = useState(null);
     useRevealAnimation(pageRef);
+
+    useEffect(() => {
+        if (!activeArticle) return undefined;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setActiveArticle(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [activeArticle]);
 
     return (
         <div ref={pageRef}>
-            {/* ── Page Hero ──────────────────────────────────────────────── */}
+            <title>Journal — ZENTR</title>
             <section className="relative z-20 w-full min-h-[60vh] flex items-end glass-section border-b border-white/10">
                 <div className="w-full grid grid-cols-1 md:grid-cols-4 px-6 md:px-8 pb-16 pt-32">
                     <div className="md:col-span-1">
@@ -111,20 +105,15 @@ export default function JournalPage() {
                 </div>
             </section>
 
-            {/* ── Article Grid ───────────────────────────────────────────── */}
             <section className="relative z-20 w-full glass-section border-b border-white/10">
                 <div className="grid grid-cols-1 md:grid-cols-2">
                     {ARTICLES.map((article) => (
-                        <div
+                        <button
                             key={article.id}
-                            className={`
-                group border-b border-r border-white/10 p-6 md:p-8
-                flex flex-col justify-between cursor-pointer
-                hover:bg-white/[0.02] transition-all duration-500
-                ${article.featured ? 'md:row-span-2 min-h-[400px]' : 'min-h-[280px]'}
-              `}
+                            type="button"
+                            onClick={() => setActiveArticle(article)}
+                            className={`text-left group relative border-b border-r border-white/10 p-6 md:p-8 flex flex-col justify-between cursor-pointer hover:bg-white/[0.02] transition-all duration-500 ${article.featured ? 'md:row-span-2 min-h-[400px]' : 'min-h-[280px]'}`}
                         >
-                            {/* Top: date + category */}
                             <div>
                                 <div className="flex items-center justify-between mb-6">
                                     <span className="text-neutral-600 text-xs font-mono">{article.date}</span>
@@ -133,38 +122,76 @@ export default function JournalPage() {
                                     </span>
                                 </div>
 
-                                {/* Title */}
-                                <h3 className={`
-                  text-white font-syne font-medium tracking-tight mb-4
-                  group-hover:text-red-500 transition-colors
-                  ${article.featured ? 'text-2xl md:text-3xl' : 'text-lg md:text-xl'}
-                `}>
+                                <h3 className={`text-white font-syne font-medium tracking-tight mb-4 group-hover:text-red-500 transition-colors ${article.featured ? 'text-2xl md:text-3xl' : 'text-lg md:text-xl'}`}>
                                     {article.title}
                                 </h3>
 
-                                {/* Excerpt */}
                                 <p className="text-neutral-500 text-sm leading-relaxed">
                                     {article.excerpt}
                                 </p>
                             </div>
 
-                            {/* Bottom: author + read time */}
-                            <div className="flex items-center justify-between mt-8 pt-4 border-t border-white/5">
+                            <div className="flex items-center justify-between mt-8 pt-4 border-t border-white/5 w-full">
                                 <div className="flex items-center gap-3">
                                     <div className="w-8 h-8 rounded-full bg-white/10 border border-white/10 flex items-center justify-center font-mono text-[10px] text-white">
-                                        {article.author.split(' ').map(n => n[0]).join('')}
+                                        {article.author.split(' ').map((n) => n[0]).join('')}
                                     </div>
                                     <span className="text-neutral-400 text-xs">{article.author}</span>
                                 </div>
                                 <span className="text-neutral-600 text-xs">{article.readTime}</span>
                             </div>
 
-                            {/* Hover glow effect */}
                             <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-500/0 to-transparent group-hover:via-red-500/50 transition-all duration-500" />
-                        </div>
+                        </button>
                     ))}
                 </div>
             </section>
+
+            {activeArticle && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="article-modal-title"
+                    className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+                    onClick={() => setActiveArticle(null)}
+                >
+                    <article
+                        className="w-full max-w-2xl bg-neutral-950 border border-white/15 rounded-2xl p-6 md:p-8 shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-start justify-between gap-4 mb-4">
+                            <div>
+                                <span className="font-mono text-xs text-red-500 uppercase tracking-widest">
+                                    {activeArticle.category} &middot; {activeArticle.date}
+                                </span>
+                                <h2 id="article-modal-title" className="text-2xl md:text-3xl font-syne font-medium text-white mt-2">
+                                    {activeArticle.title}
+                                </h2>
+                            </div>
+                            <button
+                                type="button"
+                                aria-label="Close article"
+                                onClick={() => setActiveArticle(null)}
+                                className="px-3 py-1 rounded-full border border-white/15 text-xs font-mono text-neutral-400 hover:text-white"
+                            >
+                                ESC
+                            </button>
+                        </div>
+                        <p className="text-neutral-400 text-sm italic mb-4">{activeArticle.excerpt}</p>
+                        <p className="text-neutral-200 text-sm leading-relaxed mb-8">{activeArticle.body}</p>
+                        <div className="flex items-center justify-between pt-4 border-t border-white/10 text-xs text-neutral-400">
+                            <span>By {activeArticle.author} &middot; {activeArticle.readTime}</span>
+                            <button
+                                type="button"
+                                onClick={() => setActiveArticle(null)}
+                                className="font-mono uppercase tracking-widest text-neutral-300 hover:text-white"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </article>
+                </div>
+            )}
 
             <Footer />
         </div>

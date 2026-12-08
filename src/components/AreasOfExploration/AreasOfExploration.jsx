@@ -52,6 +52,7 @@ export default function AreasOfExploration() {
                     title="Areas of Exploration"
                     description="Investigating the boundaries between static design and fluid motion through systematic experimentation."
                     buttonText="View Studies"
+                    to="/studies"
                 />
 
                 {/* ── Cards Grid ─────────────────────────────────────────────── */}
@@ -68,6 +69,7 @@ export default function AreasOfExploration() {
                         title="Identity"
                         description="Visual systems that adapt and evolve."
                         linkText="Explore Concept"
+                        to="/experiment"
                     >
                         <div className="absolute inset-0 z-0 opacity-20 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(circle,black_50%,transparent_100%)]" />
                         <div className="z-10 transform transition-transform duration-700 group-hover:scale-110">
@@ -105,6 +107,7 @@ export default function AreasOfExploration() {
                         title="Interface"
                         description="Crafting immersive digital environments."
                         linkText="View Interaction"
+                        to="/experiment"
                     >
                         <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent pointer-events-none" />
                         <div className="w-3/4 h-3/4 bg-neutral-950 border border-white/10 rounded-lg shadow-2xl flex flex-col overflow-hidden transform group-hover:-translate-y-2 transition-transform duration-500">
@@ -143,6 +146,7 @@ export default function AreasOfExploration() {
                         title="System"
                         description="Functional logic for complex structures."
                         linkText="Analyze Code"
+                        to="/studies"
                     >
                         <div className="w-5/6 bg-[#09090b] rounded-lg border border-white/10 p-4 font-mono text-[10px] shadow-2xl relative">
                             <div className="absolute -top-3 -right-3 w-8 h-8 bg-red-500/10 rounded-full blur-xl" />
@@ -187,6 +191,7 @@ export default function AreasOfExploration() {
                         title="Analysis"
                         description="Data-driven insights to navigate the future."
                         linkText="Read Methodology"
+                        to="/journal"
                     >
                         <div className="w-3/4 h-1/2 flex items-end justify-between gap-2 px-4 border-b border-white/10 pb-px">
                             <div className="w-full bg-neutral-800 h-[30%] rounded-t-sm group-hover:h-[40%] transition-all duration-700" />

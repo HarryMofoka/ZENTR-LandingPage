@@ -32,6 +32,7 @@
  * @returns {JSX.Element} The complete hero section.
  */
 
+import { Link } from 'react-router-dom';
 import HeroItem from './HeroItem';
 import HeroCenterTitle from './HeroCenterTitle';
 
@@ -95,7 +96,10 @@ export default function Hero() {
                         {/* Spinning gradient border (only visible on hover) */}
                         <div className="absolute -inset-[1px] rounded-full bg-[conic-gradient(from_0deg_at_50%_50%,transparent_0deg,transparent_300deg,#ef4444_360deg)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-border-spin blur-[0.5px]" />
 
-                        <button className="relative bg-neutral-950/80 backdrop-blur-md border border-white/10 text-neutral-300 px-6 py-3 rounded-full flex items-center gap-3 shadow-lg group-hover:text-white group-hover:border-transparent transition-all duration-300 animate-in">
+                        <Link
+                            to="/experiment"
+                            className="relative bg-neutral-950/80 backdrop-blur-md border border-white/10 text-neutral-300 px-6 py-3 rounded-full flex items-center gap-3 shadow-lg group-hover:text-white group-hover:border-transparent transition-all duration-300 animate-in"
+                        >
                             <span className="text-xs font-medium tracking-widest uppercase">
                                 Explore the System
                             </span>
@@ -117,7 +121,7 @@ export default function Hero() {
                                     d="M5 12h14m-7-7l7 7l-7 7"
                                 />
                             </svg>
-                        </button>
+                        </Link>
                     </div>
                 </div>
             </HeroItem>

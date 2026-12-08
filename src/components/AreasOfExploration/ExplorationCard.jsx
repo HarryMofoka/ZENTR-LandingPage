@@ -29,11 +29,14 @@
  * @returns {JSX.Element} A styled exploration card.
  */
 
+import { Link } from 'react-router-dom';
+
 export default function ExplorationCard({
     number,
     title,
     description,
     linkText,
+    to = '/experiment',
     children,
 }) {
     return (
@@ -72,8 +75,8 @@ export default function ExplorationCard({
        * have different lengths.
        * ──────────────────────────────────────────────────────────────── */}
             <div className="mt-auto pt-6 border-t border-white/5">
-                <a
-                    href="#"
+                <Link
+                    to={to}
                     className="text-xs text-neutral-500 group-hover:text-white transition-colors flex items-center gap-2"
                 >
                     {linkText}
@@ -94,7 +97,7 @@ export default function ExplorationCard({
                             d="M5 12h14m-7-7l7 7l-7 7"
                         />
                     </svg>
-                </a>
+                </Link>
             </div>
         </div>
     );
